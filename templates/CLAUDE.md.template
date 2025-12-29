@@ -1,0 +1,255 @@
+# [Project Name]
+
+**Global Standards**: `%USERPROFILE%\.claude\GLOBAL_STANDARDS.md`
+**Project Brief**: `PROJECT_BRIEF.md`
+
+## Quick Reference
+
+This file provides project-specific context for AI-assisted development. Read GLOBAL_STANDARDS.md for general development principles - this file only covers what's unique to this project.
+
+## Project Context
+
+[Brief description of what this project is and why it exists]
+
+**Read PROJECT_BRIEF.md for full vision and context.**
+
+## Tech Stack
+
+- **Frontend**: [Framework + language]
+- **Styling**: [CSS framework/approach]
+- **Backend**: [Backend tech or "None for MVP"]
+- **Database**: [Database or storage approach]
+- **Testing**: [Testing frameworks]
+- **Deployment**: [Hosting platform]
+
+## Architecture
+
+### Domain-Driven Design Structure
+```
+src/
+├── domains/
+│   ├── [domain1]/       # [Brief description]
+│   ├── [domain2]/       # [Brief description]
+│   └── [domain3]/       # [Brief description]
+├── shared/              # Cross-cutting concerns
+│   ├── ui/              # Reusable components
+│   ├── auth/            # Authentication (if needed)
+│   ├── features/        # Feature flags
+│   └── observability/   # Logging
+└── config/              # App configuration
+```
+
+### Domain Boundaries
+
+**[domain1]/**
+- Owns: [What this domain is responsible for]
+- Public API: [Main hooks, components, types]
+- Does NOT: [What it explicitly doesn't handle]
+
+**[domain2]/**
+- Owns: [Responsibilities]
+- Public API: [Exports]
+- Does NOT: [Out of scope]
+
+**shared/**
+- Owns: Components/services used across domains
+- Examples: [List shared components]
+
+## Data Models
+
+### [MainEntity]
+```typescript
+interface [MainEntity] {
+  id: string;
+  // Add fields
+  createdAt: Date;
+}
+
+// DTOs
+type Create[MainEntity]DTO = Omit<[MainEntity], 'id' | 'createdAt'>;
+type Update[MainEntity]DTO = Partial<Create[MainEntity]DTO>;
+```
+
+### [SecondaryEntity]
+```typescript
+interface [SecondaryEntity] {
+  id: string;
+  // Add fields
+  createdAt: Date;
+}
+```
+
+## Repository Contracts
+
+### I[MainEntity]Repository
+```typescript
+interface I[MainEntity]Repository {
+  getAll(): Promise<[MainEntity][]>;
+  getById(id: string): Promise<[MainEntity]>;
+  create(dto: Create[MainEntity]DTO): Promise<[MainEntity]>;
+  update(id: string, dto: Update[MainEntity]DTO): Promise<[MainEntity]>;
+  delete(id: string): Promise<void>;
+}
+```
+
+## Configuration
+
+All config lives in `src/config/index.ts`:
+```typescript
+export const config = {
+  app: {
+    name: '[Project Name]',
+    version: import.meta.env.VITE_APP_VERSION,
+  },
+  features: {
+    // Feature flags here
+  },
+  ui: {
+    // UI constants here
+  },
+  observability: {
+    logLevel: import.meta.env.VITE_LOG_LEVEL || 'info',
+  },
+};
+```
+
+**No magic numbers in code - use config.**
+
+## Project-Specific Standards
+
+### [Specific Requirement 1]
+[Description and rules]
+
+### [Specific Requirement 2]
+[Description and rules]
+
+### [Specific Requirement 3]
+[Description and rules]
+
+## Domain File Organization
+
+Each domain follows this pattern:
+```
+domains/[domain]/
+├── domain/
+│   ├── [Entity].ts              # Domain model + types
+│   ├── I[Entity]Repository.ts   # Repository contract
+│   └── types.ts                 # DTOs, enums
+├── infrastructure/
+│   └── [Implementation]Repository.ts
+├── ui/
+│   ├── components/
+│   │   └── [Components].tsx
+│   └── hooks/
+│       └── use[Entity].ts
+└── index.ts                     # Public API
+```
+
+**The index.ts exports ONLY the public API:**
+```typescript
+// domains/[domain]/index.ts
+export { [Components] } from './ui/components';
+export { use[Entity] } from './ui/hooks';
+export type { [Entity], Create[Entity]DTO, Update[Entity]DTO } from './domain';
+// Everything else stays private to the domain
+```
+
+## Testing Strategy
+
+### E2E Tests (Priority)
+Test complete user flows:
+1. [User flow 1]
+2. [User flow 2]
+3. [User flow 3]
+
+### Unit Tests
+Only test business logic:
+- Repository implementations
+- Service layer logic
+- Utility functions
+
+### Don't Test
+- React component internals
+- Framework behavior
+- Third-party libraries
+
+## Common Patterns
+
+### Creating a New Feature
+
+1. **Define contract** (types, interfaces)
+2. **Implement repository** (data layer)
+3. **Create service layer** (if needed)
+4. **Build UI components** (small, focused)
+5. **Create custom hook** (connects UI to data)
+6. **Export public API** (via index.ts)
+7. **Add E2E test** (user flow)
+
+### Adding a New Page
+
+1. Create in `src/pages/`
+2. Use domain hooks for data
+3. Keep page component thin (just composition)
+4. Add route in `App.tsx`
+5. Lazy load: `const Page = lazy(() => import('./pages/Page'))`
+
+### Accessing Data
+
+Always go through repository interfaces:
+```typescript
+// ✅ Good: Through interface
+const { items } = useItems();
+
+// ❌ Bad: Direct data access
+const data = localStorage.getItem('items');
+```
+
+## Logging
+
+Use the logger service:
+```typescript
+import { createLogger } from '@/shared/observability';
+
+const logger = createLogger('[DomainName]Repository');
+
+logger.info('[Action completed]', { itemId: item.id });
+logger.warn('[Warning condition]', { count: items.length });
+logger.error('[Action failed]', { error, itemId });
+```
+
+**Never use console.log directly.**
+
+## Important Reminders
+
+### For AI Code Generation
+- [Project-specific reminder 1]
+- [Project-specific reminder 2]
+- [Project-specific reminder 3]
+- **Keep components small**: Under 200 lines
+- **Repository pattern**: Always go through interfaces
+- **No magic values**: Use config for all constants
+
+### For Human Developers
+- [Testing reminder 1]
+- [Testing reminder 2]
+- Run full test suite before PR: `npm test`
+- [Domain-specific check]
+
+## Upgrade Path
+
+**Phase 1**: [Initial implementation approach]
+**Phase 2**: [First upgrade path]
+**Phase 3**: [Advanced features]
+
+The repository interface stays the same - only swap implementations.
+
+## Questions or Unclear?
+
+1. Check PROJECT_BRIEF.md for vision/context
+2. Check GLOBAL_STANDARDS.md for general principles
+3. Search scratchpads for prior decisions
+4. Ask before making assumptions
+
+---
+
+**This file is the source of truth for AI-assisted development on this project.**

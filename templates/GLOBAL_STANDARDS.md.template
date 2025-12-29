@@ -1,0 +1,1054 @@
+\# My Development Standards (2025 - AI-First)
+
+
+
+\## Core Principles
+
+
+
+\### SOLID Principles
+
+\- \*\*Single Responsibility\*\*: Each class/function does ONE thing
+
+\- \*\*Open/Closed\*\*: Extend via composition, not modification
+
+\- \*\*Liskov Substitution\*\*: Implementations must honor contracts
+
+\- \*\*Interface Segregation\*\*: Small, focused interfaces
+
+\- \*\*Dependency Inversion\*\*: Depend on abstractions, not concretions
+
+
+
+\### DRY (Don't Repeat Yourself)
+
+\- Extract after 2nd duplication
+
+\- Create shared utilities, hooks, or components
+
+\- Prefer composition over copy-paste
+
+
+
+\### YAGNI (You Aren't Gonna Need It)
+
+\- Build abstractions, not over-engineering
+
+\- Start simple, add complexity when needed
+
+\- Feature flags for incomplete features
+
+
+
+\### Composition Over Inheritance
+
+\- Use function composition, not class hierarchies
+
+\- Higher-order functions for cross-cutting concerns
+
+\- Small, focused functions that do one thing
+
+
+
+\### Contract-First Development
+
+\- Define interfaces and types BEFORE implementation
+
+\- Types are documentation for both humans and AI
+
+\- DTOs for input/output, domain models for business logic
+
+
+
+\## Architecture Patterns
+
+
+
+\### Domain-Driven Design (Bounded Contexts)
+
+Structure projects as extractable domains:
+
+```
+
+src/
+
+├── domains/
+
+│   ├── exercises/           # Bounded context
+
+│   │   ├── domain/          # Core business logic \& interfaces
+
+│   │   ├── infrastructure/  # Implementation details
+
+│   │   ├── ui/              # React components
+
+│   │   └── index.ts         # Public API (facade pattern)
+
+│   ├── workouts/
+
+│   └── plans/
+
+└── shared/                  # Cross-cutting concerns only
+
+&nbsp;   ├── ui/                  # Truly shared components
+
+&nbsp;   ├── auth/
+
+&nbsp;   ├── features/
+
+&nbsp;   └── observability/
+
+```
+
+
+
+\*\*Each domain:\*\*
+
+\- Can be extracted to microservice or NPM package
+
+\- Has a single public API via index.ts
+
+\- Keeps implementation details private
+
+\- Is self-contained and testable
+
+
+
+\### Colocation
+
+\- Keep related files together
+
+\- Tests next to source files
+
+\- Types next to implementations
+
+\- Easier for AI to find context
+
+
+
+\## AI-First Development
+
+
+
+\### Write AI-Readable Code
+
+\- \*\*Explicit over clever\*\*: `getUserById()` not `get()`
+
+\- \*\*No magic\*\*: Avoid metaprogramming, complex generics
+
+\- \*\*Type everything\*\*: No `any`, no implicit types
+
+\- \*\*Clear names\*\*: Functions, variables, types should be self-documenting
+
+
+
+\### Comments for Context, Not Code
+
+```typescript
+
+// ✅ Good: Explains why
+
+// Using exponential backoff because API rate limits after 3 failures
+
+await retryWithBackoff(apiCall);
+
+
+
+// ❌ Bad: Explains what (code already does this)
+
+// Increment counter by 1
+
+counter = counter + 1;
+
+```
+
+
+
+\## Code Organization
+
+
+
+\### File Naming
+
+\- Components: PascalCase (`ExerciseCard.tsx`)
+
+\- Hooks: camelCase with 'use' prefix (`useExercises.ts`)
+
+\- Utils: camelCase (`formatDate.ts`)
+
+\- Types: PascalCase (`Exercise.ts`, `CreateExerciseDTO.ts`)
+
+\- Constants: UPPER\_SNAKE\_CASE (`MAX\_EXERCISES\_PER\_PLAN`)
+
+
+
+\### Component Structure
+
+```typescript
+
+// 1. Imports (grouped)
+
+import React from 'react';
+
+import { useExercises } from '@/domains/exercises';
+
+import { Button } from '@/shared/ui';
+
+
+
+// 2. Types/Interfaces
+
+interface ExerciseCardProps {
+
+&nbsp; exercise: Exercise;
+
+&nbsp; onSelect: (id: string) => void;
+
+}
+
+
+
+// 3. Component (keep under 200 lines)
+
+export function ExerciseCard({ exercise, onSelect }: ExerciseCardProps) {
+
+&nbsp; // Early returns for clarity
+
+&nbsp; if (!exercise) return null;
+
+&nbsp; 
+
+&nbsp; // Hooks at top
+
+&nbsp; const { deleteExercise } = useExercises();
+
+&nbsp; 
+
+&nbsp; // Event handlers
+
+&nbsp; const handleDelete = () => {
+
+&nbsp;   deleteExercise(exercise.id);
+
+&nbsp; };
+
+&nbsp; 
+
+&nbsp; // Render
+
+&nbsp; return (
+
+&nbsp;   // JSX
+
+&nbsp; );
+
+}
+
+```
+
+
+
+\### Keep Components Small
+
+\- Under 200 lines
+
+\- If larger, extract sub-components
+
+\- One component per file
+
+\- Extract complex logic to custom hooks
+
+
+
+\## TypeScript Standards
+
+
+
+\### Strict Mode Always
+
+```json
+
+{
+
+&nbsp; "compilerOptions": {
+
+&nbsp;   "strict": true,
+
+&nbsp;   "noImplicitAny": true,
+
+&nbsp;   "strictNullChecks": true,
+
+&nbsp;   "noUnusedLocals": true,
+
+&nbsp;   "noUnusedParameters": true
+
+&nbsp; }
+
+}
+
+```
+
+
+
+\### Explicit Return Types
+
+```typescript
+
+// ✅ Good: Return type explicit
+
+function getExercise(id: string): Promise<Exercise> {
+
+&nbsp; return repository.getById(id);
+
+}
+
+
+
+// ❌ Bad: Implicit return type
+
+function getExercise(id: string) {
+
+&nbsp; return repository.getById(id);
+
+}
+
+```
+
+
+
+\### Never Use `any`
+
+```typescript
+
+// ❌ Bad
+
+function process(data: any) { }
+
+
+
+// ✅ Good: Use unknown and narrow
+
+function process(data: unknown) {
+
+&nbsp; if (typeof data === 'string') {
+
+&nbsp;   // TypeScript knows data is string here
+
+&nbsp; }
+
+}
+
+
+
+// ✅ Better: Use generics
+
+function process<T>(data: T): T {
+
+&nbsp; return data;
+
+}
+
+```
+
+
+
+\### Use Discriminated Unions for States
+
+```typescript
+
+// ✅ Good: Impossible states are impossible
+
+type AsyncData<T> =
+
+&nbsp; | { status: 'idle' }
+
+&nbsp; | { status: 'loading' }
+
+&nbsp; | { status: 'success'; data: T }
+
+&nbsp; | { status: 'error'; error: Error };
+
+
+
+// ❌ Bad: Can have data and error at same time
+
+type AsyncData<T> = {
+
+&nbsp; loading: boolean;
+
+&nbsp; data?: T;
+
+&nbsp; error?: Error;
+
+};
+
+```
+
+
+
+\## React Patterns
+
+
+
+\### Hooks for Logic, Components for Rendering
+
+```typescript
+
+// Custom hook handles logic
+
+function useExercises() {
+
+&nbsp; const \[exercises, setExercises] = useState<Exercise\[]>(\[]);
+
+&nbsp; 
+
+&nbsp; const loadExercises = async () => {
+
+&nbsp;   const data = await repository.getAll();
+
+&nbsp;   setExercises(data);
+
+&nbsp; };
+
+&nbsp; 
+
+&nbsp; return { exercises, loadExercises };
+
+}
+
+
+
+// Component handles rendering
+
+function ExerciseList() {
+
+&nbsp; const { exercises, loadExercises } = useExercises();
+
+&nbsp; 
+
+&nbsp; return (
+
+&nbsp;   <div>
+
+&nbsp;     {exercises.map(ex => <ExerciseCard key={ex.id} exercise={ex} />)}
+
+&nbsp;   </div>
+
+&nbsp; );
+
+}
+
+```
+
+
+
+\### Context for Global State, Local State for UI
+
+\- Auth state → Context
+
+\- Exercise data → Context or React Query
+
+\- Modal open/closed → Local useState
+
+\- Form input values → Local useState (unless multi-step)
+
+
+
+\### Error Boundaries
+
+Wrap features in error boundaries:
+
+```typescript
+
+<ErrorBoundary fallback={<ErrorFallback />}>
+
+&nbsp; <ExerciseList />
+
+</ErrorBoundary>
+
+```
+
+
+
+\## Error Handling
+
+
+
+\### Defensive Programming
+
+\- Validate all inputs
+
+\- Handle all error cases
+
+\- Provide fallbacks
+
+\- Never let app crash
+
+
+
+\### User-Friendly Errors
+
+```typescript
+
+// ❌ Bad: Technical error exposed
+
+throw new Error('Failed to fetch from /api/exercises: 404');
+
+
+
+// ✅ Good: User-friendly message
+
+throw new AppError('Unable to load exercises. Please try again.');
+
+```
+
+
+
+\### Try-Catch on All Async Operations
+
+```typescript
+
+async function createExercise(data: CreateExerciseDTO): Promise<Exercise> {
+
+&nbsp; try {
+
+&nbsp;   const exercise = await repository.create(data);
+
+&nbsp;   logger.info('Exercise created', { id: exercise.id });
+
+&nbsp;   return exercise;
+
+&nbsp; } catch (error) {
+
+&nbsp;   logger.error('Failed to create exercise', { error, data });
+
+&nbsp;   throw new AppError('Failed to create exercise');
+
+&nbsp; }
+
+}
+
+```
+
+
+
+\## Configuration Management
+
+
+
+\### No Magic Numbers or Strings
+
+```typescript
+
+// ❌ Bad: Magic numbers
+
+if (exercises.length > 20) { }
+
+
+
+// ✅ Good: Named constants
+
+const MAX\_EXERCISES\_PER\_PLAN = 20;
+
+if (exercises.length > MAX\_EXERCISES\_PER\_PLAN) { }
+
+
+
+// ✅ Better: Centralized config
+
+import { config } from '@/config';
+
+if (exercises.length > config.ui.maxExercisesPerPlan) { }
+
+```
+
+
+
+\### Environment Variables
+
+\- Never commit secrets
+
+\- Use `.env` files
+
+\- Validate at startup
+
+\- Different values per environment
+
+
+
+\## Security
+
+
+
+\### Authentication
+
+\- All routes behind auth by default
+
+\- Use auth wrapper components
+
+\- Never trust client-side checks
+
+
+
+\### Authorization
+
+\- Database enforces access (RLS in Supabase)
+
+\- Users can only see their own data
+
+\- Validate permissions server-side
+
+
+
+\### Input Validation
+
+\- Validate all user inputs
+
+\- Use schema validation (Zod)
+
+\- Sanitize before database operations
+
+\- Never trust user input
+
+
+
+\## Testing Strategy
+
+
+
+\### What to Test
+
+\- \*\*E2E tests\*\*: Critical user flows (login, create exercise, complete workout)
+
+\- \*\*Unit tests\*\*: Business logic, utilities, complex algorithms
+
+\- \*\*Don't test\*\*: Implementation details, framework behavior
+
+
+
+\### Test the Interface, Not Implementation
+
+```typescript
+
+// ✅ Good: Tests behavior
+
+test('creates exercise with valid data', async () => {
+
+&nbsp; const exercise = await repository.create({
+
+&nbsp;   name: 'Push-ups',
+
+&nbsp;   category: 'strength'
+
+&nbsp; });
+
+&nbsp; 
+
+&nbsp; expect(exercise.name).toBe('Push-ups');
+
+});
+
+
+
+// ❌ Bad: Tests implementation
+
+test('calls localStorage.setItem', () => {
+
+&nbsp; const spy = jest.spyOn(localStorage, 'setItem');
+
+&nbsp; repository.create({ name: 'Push-ups' });
+
+&nbsp; expect(spy).toHaveBeenCalled();
+
+});
+
+```
+
+
+
+\## Git Workflow
+
+
+
+\### Branch Naming
+
+\- `feature/description` - New features
+
+\- `bugfix/description` - Bug fixes
+
+\- `refactor/description` - Code improvements
+
+\- `docs/description` - Documentation only
+
+
+
+\### Commit Messages
+
+```bash
+
+\# ✅ Good: Clear and concise
+
+git commit -m "Add exercise video lazy loading"
+
+git commit -m "Fix: Workout timer not resetting between sessions"
+
+git commit -m "Refactor: Extract exercise repository interface"
+
+
+
+\# ❌ Bad: Vague
+
+git commit -m "fixed stuff"
+
+git commit -m "updates"
+
+git commit -m "wip"
+
+```
+
+
+
+\### Never Commit to Main
+
+\- Always use feature branches
+
+\- Create PR for review
+
+\- Squash merge to keep history clean
+
+
+
+\## Observability
+
+
+
+\### Logging
+
+\- Log important operations
+
+\- Include context (user id, resource id)
+
+\- Use appropriate log levels
+
+\- Never log sensitive data (passwords, tokens)
+
+```typescript
+
+logger.info('Exercise created', { exerciseId: exercise.id, userId: user.id });
+
+logger.warn('Exercise limit reached', { count: exercises.length, limit: MAX\_EXERCISES });
+
+logger.error('Failed to save exercise', { error, exerciseData });
+
+```
+
+
+
+\### No console.log in Production
+
+```typescript
+
+// ❌ Bad
+
+console.log('User data:', user);
+
+
+
+// ✅ Good
+
+logger.debug('User data loaded', { userId: user.id });
+
+```
+
+
+
+\## Performance
+
+
+
+\### Lazy Loading
+
+\- Lazy load routes
+
+\- Lazy load heavy components
+
+\- Lazy load images/videos
+
+
+
+\### Optimize Renders
+
+\- Use React.memo sparingly (measure first)
+
+\- useMemo for expensive calculations
+
+\- useCallback for functions passed to children
+
+\- Debounce search inputs
+
+
+
+\### Bundle Size
+
+\- Check with `npm run build`
+
+\- Use dynamic imports
+
+\- Tree-shake unused code
+
+\- Compress images
+
+
+
+\## Accessibility
+
+
+
+\### Semantic HTML
+
+\- Use `<button>` for buttons, not `<div onClick>`
+
+\- Use `<nav>`, `<main>`, `<article>`, `<section>`
+
+\- Proper heading hierarchy (h1, h2, h3)
+
+
+
+\### ARIA Labels
+
+\- Add labels where needed
+
+\- Support keyboard navigation
+
+\- Manage focus in modals
+
+\- Color contrast (WCAG AA minimum)
+
+
+
+\## Documentation
+
+
+
+\### JSDoc with Examples
+
+```typescript
+
+/\*\*
+
+&nbsp;\* Creates a new exercise in the repository
+
+&nbsp;\* 
+
+&nbsp;\* @example
+
+&nbsp;\* ```ts
+
+&nbsp;\* const exercise = await repository.create({
+
+&nbsp;\*   name: "Wall Angels",
+
+&nbsp;\*   category: "mobility",
+
+&nbsp;\*   videoUrl: "https://youtube.com/..."
+
+&nbsp;\* });
+
+&nbsp;\* ```
+
+&nbsp;\* 
+
+&nbsp;\* @throws {ValidationError} If exercise data is invalid
+
+&nbsp;\* @throws {RepositoryError} If creation fails
+
+&nbsp;\*/
+
+async create(dto: CreateExerciseDTO): Promise<Exercise> { }
+
+```
+
+
+
+\### README per Domain
+
+Each bounded context should have a README:
+
+```markdown
+
+\# Exercises Domain
+
+
+
+\## Responsibility
+
+Manages exercise CRUD operations and business logic.
+
+
+
+\## Public API
+
+\- `useExercises()` - Hook for exercise operations
+
+\- `ExerciseCard` - Display single exercise
+
+\- `ExerciseList` - Display list of exercises
+
+
+
+\## Internal Structure
+
+\- `domain/` - Business logic and interfaces
+
+\- `infrastructure/` - Repository implementations
+
+\- `ui/` - React components
+
+```
+
+
+
+\## AI Self-Review Checklist
+
+
+
+Before creating PR, Claude should verify:
+
+\- \[ ] Follows SOLID principles
+
+\- \[ ] No duplicate code (DRY)
+
+\- \[ ] Types are explicit (no `any`)
+
+\- \[ ] Error handling on all async operations
+
+\- \[ ] Component is under 200 lines
+
+\- \[ ] Can be extracted to library without changes
+
+\- \[ ] No magic numbers or strings (use config)
+
+\- \[ ] No console.log (use logger)
+
+\- \[ ] Tests cover happy path + error cases
+
+\- \[ ] Follows contract-first development
+
+\- \[ ] Is AI-readable (explicit, clear names)
+
+\- \[ ] Has JSDoc for public APIs
+
+\- \[ ] Belongs in correct domain/bounded context
+
+
+
+\## Progressive Enhancement
+
+
+
+Start simple, add complexity:
+
+```typescript
+
+// V1: Simple implementation
+
+export const repository = createLocalStorageRepository();
+
+
+
+// V2: Add caching (no API change)
+
+export const repository = withCaching(
+
+&nbsp; createLocalStorageRepository()
+
+);
+
+
+
+// V3: Add sync (no API change)
+
+export const repository = withSync(
+
+&nbsp; withCaching(
+
+&nbsp;   createLocalStorageRepository()
+
+&nbsp; )
+
+);
+
+```
+
+
+
+Interface never changes, capabilities increase.
+
+
+
+\## When to Extract
+
+
+
+\### Extract to Function
+
+\- Code duplicated 2+ times
+
+\- Logic needs a descriptive name
+
+\- Function exceeds 50 lines
+
+
+
+\### Extract to Component
+
+\- JSX duplicated 2+ times
+
+\- Component exceeds 200 lines
+
+\- Logical grouping (form fields, cards, modals)
+
+
+
+\### Extract to Hook
+
+\- Logic used in multiple components
+
+\- Complex state management
+
+\- Side effects (API calls, subscriptions)
+
+
+
+\### Extract to Library
+
+\- Used across multiple projects
+
+\- Self-contained functionality
+
+\- No project-specific dependencies
+
+
+
+\## Upgrade Paths
+
+
+
+Everything starts simple with clear interfaces:
+
+
+
+\- \*\*Feature Flags\*\*: Config file → PostHog/LaunchDarkly
+
+\- \*\*Logger\*\*: Console → Sentry/LogRocket
+
+\- \*\*Storage\*\*: localStorage → Supabase → Offline-first sync
+
+\- \*\*Auth\*\*: Simple context → Auth0/Clerk
+
+\- \*\*State\*\*: Local state → Context → React Query → Zustand
+
+
+
+The interface stays stable, swap implementations as needed.
+
