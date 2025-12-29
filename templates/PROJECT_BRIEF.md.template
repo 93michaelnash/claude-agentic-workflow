@@ -1,0 +1,52 @@
+# Project Brief: [Project Name]
+
+## Vision
+[What are you building and why?]
+
+## Target User
+[Who is this for?]
+
+## Core Problem
+[What problem does this solve?]
+
+## MVP Scope
+[What's in the first version?]
+
+### Must Have
+- Feature 1
+- Feature 2
+- Feature 3
+
+### Nice to Have (Future)
+- Future feature 1
+- Future feature 2
+
+## Technical Approach
+
+### Architecture
+[DDD, microservices, monolith, etc.]
+
+### Tech Stack
+- Frontend:
+- Backend:
+- Database:
+- Deployment:
+
+### Key Constraints
+- Performance requirements
+- Budget constraints
+- Timeline
+- Must integrate with: [systems]
+
+## Success Metrics
+- Metric 1: [target]
+- Metric 2: [target]
+
+## Risks & Unknowns
+- Risk 1: [mitigation]
+- Unknown 1: [how to resolve]
+
+## Phases
+1. Phase 1: [scope]
+2. Phase 2: [scope]
+3. Phase 3: [scope]
